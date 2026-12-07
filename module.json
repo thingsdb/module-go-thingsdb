@@ -1,7 +1,7 @@
 {
     "schema": 3,
     "doc": "https://github.com/thingsdb/module-go-thingsdb#readme",
-    "version": "3.0.1",
+    "version": "3.0.2",
     "main": {
         "linux/386": "bin/thingsdb_linux_386.bin",
         "linux/amd64": "bin/thingsdb_linux_amd64.bin",
@@ -53,22 +53,22 @@
         "port": {
             "doc": "TCP port of the ThingsDB node",
             "type": "int?",
-            "default": "9200"
+            "default": 9200
         },
         "use_ssl": {
             "doc": "Enable TLS/SSL encryption for the connection",
             "type": "bool?",
-            "default": "false"
+            "default": false
         },
         "skip_verify": {
             "doc": "Skip TLS certificate verification (only applies when use_ssl is true)",
             "type": "bool?",
-            "default": "false"
+            "default": false
         },
         "timeout": {
             "doc": "Timeout in seconds for queries and procedure calls",
             "type": "int?",
-            "default": "10"
+            "default": 10
         },
         "nodes": {
             "doc": "Additional cluster nodes for automatic failover if the primary host is unavailable",
