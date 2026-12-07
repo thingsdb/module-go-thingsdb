@@ -21,14 +21,15 @@ package main
 
 import (
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"log"
 	"sync"
 	"time"
 
 	thingsdb "github.com/thingsdb/go-thingsdb"
-	timod "github.com/thingsdb/go-timod"
-	"github.com/vmihailenco/msgpack"
+	timod "github.com/thingsdb/go-timod/v2"
+	"github.com/vmihailenco/msgpack/v5"
 )
 
 var conn *thingsdb.Conn = nil
@@ -81,20 +82,17 @@ func handleConf(cfg *config) {
 	}
 
 	if cfg.Username == nil && cfg.Token == nil {
-		log.Println("Missing username or token")
-		timod.WriteConfErr()
+		timod.WriteConfErr(errors.New("missing username or token"))
 		return
 	}
 
 	if cfg.Username != nil && cfg.Token != nil {
-		log.Println("Use a username or token, not both")
-		timod.WriteConfErr()
+		timod.WriteConfErr(errors.New("use a username or token, not both"))
 		return
 	}
 
 	if cfg.Username != nil && cfg.Password == nil {
-		log.Println("Missing password for the username")
-		timod.WriteConfErr()
+		timod.WriteConfErr(errors.New("missing password for the username"))
 		return
 	}
 
@@ -109,7 +107,7 @@ func handleConf(cfg *config) {
 		conn.DefaultTimeout = time.Duration(*cfg.Timeout) * time.Second
 	}
 
-	if cfg.Nodes != nil && len(cfg.Nodes) > 0 {
+	if len(cfg.Nodes) > 0 {
 		for i := 0; i < len(cfg.Nodes); i++ {
 			var port uint16 = 9200
 			node := cfg.Nodes[i]
@@ -122,8 +120,7 @@ func handleConf(cfg *config) {
 
 	if err := conn.Connect(); err != nil {
 		conn = nil
-		log.Println(err)
-		timod.WriteConfErr()
+		timod.WriteConfErr(err)
 		return
 	}
 
@@ -131,16 +128,14 @@ func handleConf(cfg *config) {
 		if err := conn.AuthToken(*cfg.Token); err != nil {
 			conn.Close()
 			conn = nil
-			log.Println(err)
-			timod.WriteConfErr()
+			timod.WriteConfErr(err)
 			return
 		}
 	} else {
 		if err := conn.AuthPassword(*cfg.Username, *cfg.Password); err != nil {
 			conn.Close()
 			conn = nil
-			log.Println(err)
-			timod.WriteConfErr()
+			timod.WriteConfErr(err)
 			return
 		}
 	}
@@ -246,8 +241,7 @@ func handler(buf *timod.Buffer, quit chan bool) {
 				if err == nil {
 					handleConf(&cfg)
 				} else {
-					log.Println("Error: Missing or invalid ThingsDB configuration")
-					timod.WriteConfErr()
+					timod.WriteConfErr(errors.New("missing or invalid ThingsDB configuration"))
 				}
 
 			case timod.ProtoModuleReq:

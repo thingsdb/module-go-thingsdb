@@ -1,6 +1,7 @@
 {
+    "schema": 3,
     "doc": "https://github.com/thingsdb/module-go-thingsdb#readme",
-    "version": "0.1.0",
+    "version": "3.0.1",
     "main": {
         "linux/386": "bin/thingsdb_linux_386.bin",
         "linux/amd64": "bin/thingsdb_linux_amd64.bin",
@@ -14,7 +15,7 @@
     },
     "exposes": {
         "query": {
-            "doc": "Perform a query",
+            "doc": "Execute a ThingsDB query within a target scope.\n\n\te.g. thingsdb.query('//stuff', '`Hello {name}!`', {name: 'World'});",
             "argmap": ["scope", "code", "vars"],
             "defaults": {
                 "load": false,
@@ -22,12 +23,56 @@
             }
         },
         "run": {
-            "doc": "Run a procedure",
+            "doc": "Run a stored procedure within a target scope.\n\n\te.g. thingsdb.run('//stuff', 'greet', ['World']);",
             "argmap": ["scope", "name", "args"],
             "defaults": {
                 "load": false,
                 "deep": 1
             }
+        }
+    },
+    "conf_hint": {
+        "username": {
+            "doc": "ThingsDB username (required together with password when no token is provided)",
+            "type": "str?"
+        },
+        "password": {
+            "doc": "Password for the ThingsDB user (required when authenticating with username)",
+            "type": "str?",
+            "hidden": true
+        },
+        "token": {
+            "doc": "Authentication token (use either token or username/password, not both)",
+            "type": "str?",
+            "hidden": true
+        },
+        "host": {
+            "doc": "Hostname or IP address of the ThingsDB node (e.g. 'localhost')",
+            "type": "str"
+        },
+        "port": {
+            "doc": "TCP port of the ThingsDB node",
+            "type": "int?",
+            "default": "9200"
+        },
+        "use_ssl": {
+            "doc": "Enable TLS/SSL encryption for the connection",
+            "type": "bool?",
+            "default": "false"
+        },
+        "skip_verify": {
+            "doc": "Skip TLS certificate verification (only applies when use_ssl is true)",
+            "type": "bool?",
+            "default": "false"
+        },
+        "timeout": {
+            "doc": "Timeout in seconds for queries and procedure calls",
+            "type": "int?",
+            "default": "10"
+        },
+        "nodes": {
+            "doc": "Additional cluster nodes for automatic failover if the primary host is unavailable",
+            "type": "[{host: 'str', port: 'int?'}]?"
         }
     }
 }
