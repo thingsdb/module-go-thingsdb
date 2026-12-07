@@ -6,6 +6,9 @@ With this module you gain access other scopes. This works both on the same node 
 
 ## Installation
 
+> [!NOTE]
+> The latest version of this module requires **ThingsDB v1.13.0** or higher. If you are running an older version of ThingsDB, use module version **`v0.1.0`**.
+
 Install the module by running the following command in the `@thingsdb` scope:
 
 ```javascript
